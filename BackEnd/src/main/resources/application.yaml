@@ -2,16 +2,16 @@ spring:
   application:
     name: BackEnd
   datasource:
-    url: "jdbc:mysql://localhost:3307/smart_news?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci"
-    username: root
-    password: query
+    url: "${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3307/smart_news?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci}"
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:query}
   jpa:
     show-sql: true
   jwt:
     secret: ${JWT_SECRET}
     accessTokenExpiration: 900 #15mins
     refreshTokenExpiration: 604800 #7days
-#  profiles:
-#    active: dev
+  #  profiles:
+  #    active: dev
 
- # websiteUrl: http://localhost:4242
+  # websiteUrl: http://localhost:4242

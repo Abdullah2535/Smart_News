@@ -107,7 +107,7 @@ public class SearchService {
             }
         }
 
-        System.out.println("✅ Two-Stage Search Hydrated + Hybrid Search are completed! Returned " + finalResults.size() + " articles.");
+        System.out.println(" Two-Stage Search (Hybrid SQL + Vector Search are completed! Returned " + finalResults.size() + " articles.");
         return finalResults;
     }
 

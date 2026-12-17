@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-preferences',
   templateUrl: './preferences.html',
   styleUrls: ['./preferences.css'],
-  imports: [CommonModule], // <-- this fixes the warning
+  imports: [CommonModule],
 })
 export class PreferencesComponent implements OnInit {
   sentiments: IdValuePair[] = [];
@@ -17,30 +17,37 @@ export class PreferencesComponent implements OnInit {
   selectedSentiments: number[] = [];
   selectedCategories: number[] = [];
 
+  // NEW: State variable to manage which step is visible
+  step: number = 1;
+
   constructor(
     private categoryService: CategoryService,
     private router: Router,
   ) {}
 
   ngOnInit(): void {
-    // Load selected IDs from localStorage first
     const storedSentiments = localStorage.getItem('selectedSentiments');
     const storedCategories = localStorage.getItem('selectedCategories');
 
     this.selectedSentiments = storedSentiments ? JSON.parse(storedSentiments) : [];
     this.selectedCategories = storedCategories ? JSON.parse(storedCategories) : [];
 
-    // 3. important detail HERE
-    // Because the service returns an Observable<PreferencesResponse>,
-    // res.sentiments' is automatically recognized as an array of IdValuePair!
     this.categoryService.getPreferences().subscribe((res: PreferencesResponse) => {
       this.sentiments = res.sentiments;
       this.categories = res.categories;
 
-      //leaving the buttons unselected
       if (!storedSentiments) this.selectedSentiments = [];
       if (!storedCategories) this.selectedCategories = [];
     });
+  }
+
+  // NEW: Navigation methods for the wizard
+  goToNextStep() {
+    this.step = 2;
+  }
+
+  goToPreviousStep() {
+    this.step = 1;
   }
 
   toggleSentiment(id: number) {
@@ -56,21 +63,17 @@ export class PreferencesComponent implements OnInit {
   }
 
   savePreferences() {
-    // 1. Save locally for fast frontend rendering
     localStorage.setItem('selectedSentiments', JSON.stringify(this.selectedSentiments));
     localStorage.setItem('selectedCategories', JSON.stringify(this.selectedCategories));
 
-    // 2. Send to Spring Boot Database!
-    console.log('🚀 1. Button clicked, starting request...');
+    console.log('Button clicked, starting request...');
 
     this.categoryService
       .saveUserPreferences(this.selectedSentiments, this.selectedCategories)
       .subscribe({
         next: (newsResponse) => {
-          // We ONLY navigate inside this block
           if (newsResponse && newsResponse.length > 0) {
-            console.log('✅ 2. Data received, NOW navigating:', newsResponse);
-
+            console.log('✅ Data received, NOW navigating:', newsResponse);
             this.router.navigateByUrl('/feed', {
               state: { feedData: newsResponse },
             });
@@ -79,7 +82,7 @@ export class PreferencesComponent implements OnInit {
           }
         },
         error: (err) => {
-          console.error('❌ 2. Backend error:', err);
+          console.error('❌ Backend error:', err);
         },
       });
   }
@@ -92,7 +95,6 @@ export class PreferencesComponent implements OnInit {
     return this.selectedCategories.includes(id);
   }
 
-  // --- NEW METHOD FOR CSS COLORS ---
   getVibe(value: string): string {
     if (value === 'إيجابي') return 'positive';
     if (value === 'محايد') return 'neutral';

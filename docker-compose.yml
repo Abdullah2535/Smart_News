@@ -1,0 +1,89 @@
+services:
+  nginx:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: news-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - edge-net
+
+  db:
+    image: mysql:8.0
+    container_name: news-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: news-ollama
+    restart: unless-stopped
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "2"
+      OLLAMA_KEEP_ALIVE: "10m"
+    volumes:
+      # If ../Models directly contains 'blobs' and 'manifests', keep '/root/.ollama/models'
+      # If ../Models contains a 'models/' folder inside it, change target to '/root/.ollama'
+      - ../Models:/root/.ollama/models
+    networks:
+      - internal-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: news-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME}?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      OLLAMA_BASE_URL: http://ollama:11434
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    networks:
+      - edge-net
+      - internal-net
+
+  crawler:
+    build:
+      context: ./Crawler
+      dockerfile: Dockerfile
+    container_name: news-scraper
+    restart: "no"
+    shm_size: "2gb"
+    environment:
+      BACKEND_API_URL: http://backend:8080
+    depends_on:
+      - backend
+    networks:
+      - internal-net
+
+volumes:
+  mysql_data:
+
+networks:
+  edge-net:
+  internal-net:

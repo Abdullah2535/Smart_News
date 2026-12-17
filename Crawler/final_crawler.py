@@ -1,4 +1,5 @@
 import asyncio
+import os
 import json
 import aiohttp 
 from urllib.parse import unquote 
@@ -92,8 +93,9 @@ async def main():
         print(f" Failed to save local file: {e}")
 
    # 5. Send POST Request and Trigger AI
-    target_url = "http://localhost:8080/news"
-    ai_trigger_url = "http://localhost:8080/news/ai" # The new AI endpoint
+    backend_base_url = os.getenv("BACKEND_API_URL", "http://localhost:8080")
+    target_url = f"{backend_base_url}/news"
+    ai_trigger_url = f"{backend_base_url}/news/ai"
     
     print(f"📤 Sending {len(final_payload)} items to {target_url}...")
 

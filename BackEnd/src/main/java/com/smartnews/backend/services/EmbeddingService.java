@@ -3,6 +3,7 @@ package com.smartnews.backend.services;
 
 import com.smartnews.backend.dtos.OllamaEmbedRequest;
 import com.smartnews.backend.dtos.OllamaEmbedResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
@@ -13,8 +14,12 @@ import java.util.List;
 public class EmbeddingService {
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String OLLAMA_URL = "http://localhost:11434/api/embed";
+    private final String embedUrl;
     private final String MODEL_NAME = "nomic-embed-text-v2-moe";
+
+    public EmbeddingService(@Value("${OLLAMA_BASE_URL:http://localhost:11434}") String ollamaBaseUrl) {
+        this.embedUrl = ollamaBaseUrl + "/api/embed";
+    }
 
     public double[][] getEmbeddings(List<String> orderedHeadlines) {
 
@@ -27,12 +32,12 @@ public class EmbeddingService {
             // 1. CLEAN THE TEXT: Remove hidden newlines, tabs, and weird spaces
             String safeText = (rawText == null) ? "عنوان فارغ" : rawText.replaceAll("[\\r\\n\\t]+", " ").trim();
 
-            // 2. SEND ONE AT A TIME: Prevents Ryzen RAM overload
+            // 2. SEND ONE AT A TIME
             OllamaEmbedRequest request = new OllamaEmbedRequest(MODEL_NAME, List.of(safeText));
 
             try {
                 ResponseEntity<OllamaEmbedResponse> response = restTemplate.postForEntity(
-                        OLLAMA_URL, request, OllamaEmbedResponse.class
+                        embedUrl, request, OllamaEmbedResponse.class
                 );
 
                 // Safely extract the single array and put it in the master list

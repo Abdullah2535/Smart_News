@@ -2,6 +2,7 @@ package com.smartnews.backend.services;
 
 import com.smartnews.backend.dtos.OllamaGenerateRequest;
 import com.smartnews.backend.dtos.OllamaGenerateResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
@@ -12,8 +13,12 @@ import java.util.stream.Collectors;
 public class OllamaService {
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String OLLAMA_URL = "http://localhost:11434/api/generate";
+    private final String ollamaUrl;
     private final String MODEL_NAME = "qwen2.5:3b";
+
+    public OllamaService(@Value("${OLLAMA_BASE_URL:http://localhost:11434}") String ollamaBaseUrl) {
+        this.ollamaUrl = ollamaBaseUrl + "/api/generate";
+    }
 
 
     public List<Integer> analyzeSentimentBatch(List<String> headlines) {
@@ -38,7 +43,7 @@ public class OllamaService {
 
         try {
             ResponseEntity<OllamaGenerateResponse> response = restTemplate.postForEntity(
-                    OLLAMA_URL, request, OllamaGenerateResponse.class
+                    ollamaUrl, request, OllamaGenerateResponse.class
             );
 
             if (response.getBody() != null && response.getBody().getResponse() != null) {
@@ -78,7 +83,7 @@ public class OllamaService {
 
         try {
             ResponseEntity<OllamaGenerateResponse> response = restTemplate.postForEntity(
-                    OLLAMA_URL, request, OllamaGenerateResponse.class
+                    ollamaUrl, request, OllamaGenerateResponse.class
             );
 
             if (response.getBody() != null && response.getBody().getResponse() != null) {

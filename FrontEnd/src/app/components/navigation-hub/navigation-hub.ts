@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms'; // ⬅️ Required for handling inputs
-import { NewsService } from '../../services/News.service';
+import { NewsService } from '../../services/news.service';
 import { UserNews } from '../../models/news.model';
 
 @Component({

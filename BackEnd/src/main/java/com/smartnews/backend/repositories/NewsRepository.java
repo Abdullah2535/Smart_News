@@ -12,12 +12,12 @@ import java.util.List;
 import java.util.Set;
 
 public interface NewsRepository extends JpaRepository<News, Integer>,CustomNewsUpdateRepository {
-    @Query(value = "SELECT n.id,n.headline FROM news n where n.sentiment_id IS NULL ",nativeQuery = true)
+    @Query(value = "SELECT n.id,n.headline FROM news n where n.sentiment_id IS NULL",nativeQuery = true)
     List<NewsForAiDto> findBySentimentIsNull( );
 
 @Query(
         value = "SELECT n.headline,n.article_url,n.source,n.thumbnail,DATE_FORMAT(n.published_at, '%Y-%m-%dT%H:%i:%sZ') as event_time,sentiment_id " +
-                "FROM news n WHERE category_id IN :categoryIds AND sentiment_id IN :sentimentIds",
+                "FROM news n WHERE category_id IN :categoryIds AND sentiment_id IN :sentimentIds order by n.published_at desc ",
         nativeQuery = true
 )
 List<UserNews> findBySentimentAndCategory(@Param("categoryIds") Set<Integer> categoryIds,
@@ -32,4 +32,7 @@ List<UserNews> findBySentimentAndCategory(@Param("categoryIds") Set<Integer> cat
 
     @Query(value = "SELECT id, embedding_array AS embeddingArray FROM news WHERE embedding_array IS NOT NULL", nativeQuery = true)
     List<VectorOnlyProjection> findAllVectorsOnly();
+
+    @Query(value = "SELECT id FROM news", nativeQuery = true)
+    List <Integer> getIds();
 }

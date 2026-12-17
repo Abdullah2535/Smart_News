@@ -46,7 +46,7 @@
   /* ⬅️ This stops the text from squishing the image! */
   /* A perfect 16:9 widescreen ratio */
   width: 160px;
-  height: 90px;
+  height: auto;
 }
 
 .card-image img {

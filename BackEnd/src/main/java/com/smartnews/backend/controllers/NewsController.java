@@ -33,8 +33,10 @@ public class NewsController {
 
   @PostMapping("")
     public ResponseEntity<Void> saveFromCrawler(@RequestBody List<SaveBasicNewsDto> news){
+      var idList = newsRepository.getIds();
       for (SaveBasicNewsDto article : news){
-          newsRepository.save(newsMapper.toEntity(article));
+          if(!idList.contains(article.getId()))
+                newsRepository.save(newsMapper.toEntity(article));
       }
       return ResponseEntity.ok().build();
   }

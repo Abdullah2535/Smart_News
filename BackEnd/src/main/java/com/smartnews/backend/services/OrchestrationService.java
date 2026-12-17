@@ -25,7 +25,7 @@ public class OrchestrationService {
 
         long startTime = System.currentTimeMillis();
 
-        // 1. THE SWEEP: Use your highly optimized native query!
+        // 1. THE SWEEP:  native query
         List<NewsForAiDto> pendingArticles = newsRepository.findBySentimentIsNull();
 
         if (pendingArticles.isEmpty()) {
@@ -92,10 +92,10 @@ public class OrchestrationService {
         newsRepository.batchUpdateStock(updatesToSave);
 
         long endTime = System.currentTimeMillis();
-        double totalTimeInSeconds = (endTime - startTime) / 1000.0;
+        double totalTimeInMins = ((endTime - startTime) / 1000.0 /60 );
 
         System.out.println("✅ Successfully saved Sentiment and Vectors to MySQL!");
-        System.out.println("⏱️ Total processing time: " + totalTimeInSeconds + " seconds.");
+        System.out.println("⏱️ Total processing time: " + totalTimeInMins + " minutes.");
         System.out.println("---------------------------------------------------");
     }
 }

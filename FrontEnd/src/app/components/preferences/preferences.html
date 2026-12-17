@@ -8,43 +8,58 @@
       <h2 class="headline">تخصيص الموجز</h2>
       <p class="meta-data">اختر أنواع الأخبار التي تود رؤيتها</p>
 
-      <h3>المشاعر</h3>
-      <div class="preferences-grid">
-        <label *ngFor="let s of sentiments" class="pref-option" [attr.data-vibe]="getVibe(s.value)">
-          <input
-            type="checkbox"
-            [checked]="isSentimentSelected(s.id)"
-            (change)="toggleSentiment(s.id)"
-          />
-          <div class="pref-content">
-            <i
-              class="fas"
-              [ngClass]="{
-                'fa-smile': s.value === 'إيجابي',
-                'fa-meh': s.value === 'محايد',
-                'fa-frown': s.value === 'سلبي',
-              }"
-            ></i>
-            <span>{{ s.value }}</span>
-          </div>
-        </label>
-      </div>
+      <ng-container *ngIf="step === 1">
+        <h3>المشاعر</h3>
+        <div class="preferences-grid">
+          <label
+            *ngFor="let s of sentiments"
+            class="pref-option"
+            [attr.data-vibe]="getVibe(s.value)"
+          >
+            <input
+              type="checkbox"
+              [checked]="isSentimentSelected(s.id)"
+              (change)="toggleSentiment(s.id)"
+            />
+            <div class="pref-content">
+              <i
+                class="fas"
+                [ngClass]="{
+                  'fa-smile': s.value === 'إيجابي',
+                  'fa-meh': s.value === 'محايد',
+                  'fa-frown': s.value === 'سلبي',
+                }"
+              ></i>
+              <span>{{ s.value }}</span>
+            </div>
+          </label>
+        </div>
 
-      <h3>الفئات</h3>
-      <div class="preferences-grid">
-        <label *ngFor="let c of categories" class="pref-option" data-vibe="category">
-          <input
-            type="checkbox"
-            [checked]="isCategorySelected(c.id)"
-            (change)="toggleCategory(c.id)"
-          />
-          <div class="pref-content">
-            <span>{{ c.value }}</span>
-          </div>
-        </label>
-      </div>
+        <button type="button" class="login-btn" (click)="goToNextStep()">التالي</button>
+      </ng-container>
 
-      <button type="button" class="login-btn" (click)="savePreferences()">حفظ التفضيلات</button>
+      <ng-container *ngIf="step === 2">
+        <h3>الفئات</h3>
+        <div class="preferences-grid">
+          <label *ngFor="let c of categories" class="pref-option" data-vibe="category">
+            <input
+              type="checkbox"
+              [checked]="isCategorySelected(c.id)"
+              (change)="toggleCategory(c.id)"
+            />
+            <div class="pref-content">
+              <span>{{ c.value }}</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="login-btn secondary" (click)="goToPreviousStep()">
+            السابق
+          </button>
+          <button type="button" class="login-btn" (click)="savePreferences()">حفظ التفضيلات</button>
+        </div>
+      </ng-container>
     </div>
   </div>
 </div>
