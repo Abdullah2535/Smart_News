@@ -1,22 +1,66 @@
-.idea/httpRequests/2026-02-15T150111.500.json
-.idea/httpRequests/2026-02-15T150124.500.json
-.idea/httpRequests/2026-02-15T150213.400.json
-.idea/httpRequests/2026-02-15T150231.500.json
-.idea/httpRequests/2026-02-15T150353.500.json
-.idea/httpRequests/2026-02-15T150727.201.json
-.idea/httpRequests/2026-02-15T151139.201.json
-.idea/httpRequests/2026-02-15T235241.201.json
-.idea/httpRequests/2026-02-16T000539.201.json
-.idea/httpRequests/2026-02-16T001135.201.json
-.idea/httpRequests/2026-02-17T031028.201.json
-.idea/httpRequests/2026-02-17T032504.201.json
-.idea/httpRequests/2026-02-17T041559.200.json
-.idea/httpRequests/2026-02-22T041732.200.json
-.idea/httpRequests/2026-02-22T042215.200.json
-.idea/httpRequests/2026-02-22T042819.200.json
-.idea/httpRequests/2026-02-22T042851.200.json
-.idea/httpRequests/2026-03-11T185737.201.json
-.idea/httpRequests/2026-03-11T185847.200.json
-.idea/httpRequests/2026-03-16T165046.200.json
-.idea/httpRequests/2026-03-16T165104.200.json
-.idea/httpRequests/2026-03-16T165119.200.json
+# ==========================================
+# Environment & Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Java / Spring Boot / Maven
+# ==========================================
+backend/target/
+**/target/
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+!.mvn/wrapper/maven-wrapper.jar
+
+# ==========================================
+# Angular / Node.js
+# ==========================================
+frontend/node_modules/
+**/node_modules/
+frontend/dist/
+**/dist/
+frontend/.angular/
+**/.angular/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# Python / Crawl4AI Scraper
+# ==========================================
+**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.crawl4ai/
+nabd_debug_data.json
+
+# ==========================================
+# AI Models & Local Database Dumps
+# ==========================================
+Models/
+*.gguf
+*.bin
+*.sql.gz
+
+# ==========================================
+# IDEs & OS Files
+# ==========================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
